@@ -11,3 +11,29 @@ An `Annotation` is a genomic region or interval. The simplest `Annotation` is a 
 ### Alignments
 
 An `Alignment` is simply a pairing of a `Sequence` with an `Annotation`--a string of base pairs and where they are found within a genome.
+
+### Reading files
+
+Files are read by the corresponding `FileParser`. For example, BED files are read by a `BedParser`. You can use FileParsers in several ways:
+
+as an iterator,
+
+    try (FastqParser fs = new FastqParser(Paths.get("/path/to/file.fastq")) {
+        while (fs.hasNext()) {
+            FastqSequence f = fs.next();
+            doSomething(f);
+        }
+    }
+
+as a stream,
+
+    long numPositives = (new BedParser(Paths.get("/path/to/file.bed")))
+        .stream()
+        .filter(b -> b.getStrand().equals(Strand.POSITIVE))
+        .count();
+
+and as a list.
+
+    List<FastaSequence> fs = (new FastaSequence(Paths.get("/path/to/file.fa"))).toList();
+
+When reading in a file as a list, be aware that there is no check to see if you have enough memory to hold the entire file.
